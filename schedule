@@ -1,0 +1,123 @@
+#css
+schedule-creator/
+│
+├── README.md
+├── LICENSE
+├── .gitignore
+├── src/
+│   └── schedule_creator.py
+├── tests/
+│   └── test_schedule_creator.py
+├── requirements.txt
+# Schedule Creator
+
+A simple Python app to create and view schedules.
+
+## Features
+
+- Add tasks with a title and time
+- View all scheduled tasks
+
+## Installation
+
+```bash
+pip install -r requirements.txt
+
+---
+
+**src/schedule_creator.py**
+
+```python
+import json
+import os
+
+SCHEDULE_FILE = "schedule.json"
+
+def load_schedule():
+    if os.path.exists(SCHEDULE_FILE):
+        with open(SCHEDULE_FILE, "r") as f:
+            return json.load(f)
+    return []
+
+def save_schedule(schedule):
+    with open(SCHEDULE_FILE, "w") as f:
+        json.dump(schedule, f, indent=2)
+
+def add_task():
+    title = input("Enter task title: ").strip()
+    time = input("Enter task time (e.g. 14:00): ").strip()
+    return {"title": title, "time": time}
+
+def view_schedule(schedule):
+    if not schedule:
+        print("No scheduled tasks.")
+        return
+    print("\nScheduled Tasks:")
+    for i, task in enumerate(schedule, start=1):
+        print(f"{i}. {task['title']} at {task['time']}")
+    print()
+
+def main():
+    schedule = load_schedule()
+
+    while True:
+        print("\n1. Add Task")
+        print("2. View Schedule")
+        print("3. Exit")
+        choice = input("Choose an option: ").strip()
+
+        if choice == "1":
+            task = add_task()
+            schedule.append(task)
+            save_schedule(schedule)
+            print("Task added.")
+        elif choice == "2":
+            view_schedule(schedule)
+        elif choice == "3":
+            print("Goodbye!")
+            break
+        else:
+            print("Invalid choice, try again.")
+
+if __name__ == "__main__":
+    main()
+#ests/test_schedule_creator.py
+import unittest
+import os
+import json
+from src import schedule_creator
+
+class TestScheduleCreator(unittest.TestCase):
+
+    def setUp(self):
+        # Backup existing schedule file if exists
+        self.backup = None
+        if os.path.exists(schedule_creator.SCHEDULE_FILE):
+            with open(schedule_creator.SCHEDULE_FILE, "r") as f:
+                self.backup = f.read()
+            os.remove(schedule_creator.SCHEDULE_FILE)
+
+    def tearDown(self):
+        # Restore backup schedule file if existed
+        if self.backup:
+            with open(schedule_creator.SCHEDULE_FILE, "w") as f:
+                f.write(self.backup)
+        elif os.path.exists(schedule_creator.SCHEDULE_FILE):
+            os.remove(schedule_creator.SCHEDULE_FILE)
+
+    def test_save_and_load_schedule(self):
+        test_schedule = [{"title": "Test Task", "time": "12:00"}]
+        schedule_creator.save_schedule(test_schedule)
+        loaded = schedule_creator.load_schedule()
+        self.assertEqual(test_schedule, loaded)
+
+if __name__ == "__main__":
+    unittest.main()
+#.gitignore
+__pycache__/
+*.pyc
+schedule.json
+.env
+#requirements.txt
+# No external dependencies yet
+
